@@ -10,6 +10,7 @@ import com.example.student.model.User;
 import com.example.student.repository.UserRepository;
 import com.example.student.service.UserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.MessageFormat;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
@@ -41,6 +43,7 @@ public class UserServiceImpl implements UserService {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         }
         userRepository.save(user);
+        log.info("Зарегистрирован пользователь id={}", user.getId());
         return true;
     }
 
@@ -69,7 +72,9 @@ public class UserServiceImpl implements UserService {
             user.setEmail(userRequest.getEmail());
             user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
             user.setRoles(userRequest.getRoles());
-            return userMapper.toResponse(userRepository.save(user));
+            User saved = userRepository.save(user);
+            log.info("Создан пользователь id={}", saved.getId());
+            return userMapper.toResponse(saved);
         }
     }
 
@@ -79,11 +84,13 @@ public class UserServiceImpl implements UserService {
         User existedUser = findByEmail(userRequest.getEmail());
         existedUser.setEmail(userRequest.getEmail());
         existedUser.setRoles(userRequest.getRoles());
+        log.info("Обновлён пользователь id={}", existedUser.getId());
         return null;
     }
 
     @Override
     public void deleteById(Long id) {
         userRepository.deleteById(id);
+        log.info("Удалён пользователь id={}", id);
     }
 }

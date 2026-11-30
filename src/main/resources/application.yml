@@ -7,8 +7,13 @@ spring:
   application:
     name: student
   jpa:
-    hibernate.ddl-auto: update
+    hibernate.ddl-auto: validate
     open-in-view: false
+  flyway:
+    schemas: students_schema
+    default-schema: students_schema
+    baseline-on-migrate: true
+    baseline-version: 0
   thymeleaf:
     cache: false
   datasource:
